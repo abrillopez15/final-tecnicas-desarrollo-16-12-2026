@@ -1,5 +1,8 @@
 #include "reactor.h"
-int crear_reactor(Reactor *const reac, const int id_sensor, const int capacidad_maxima){
+#include <stdlib.h>
+int crear_reactor(Reactor *const reac, const int id_sensor, const int capacidad_maxima)
+{
+    
     if(reac == NULL){
         return ERR_NULL_POINTER;
     }
@@ -18,7 +21,10 @@ int crear_reactor(Reactor *const reac, const int id_sensor, const int capacidad_
 }
 
 int registrar_lectura_directa(Reactor *const reac, const int temperatura, int *const lectura_guardada);{
-    if(reac==NULL){
+    if (reac->cantidad_lecturas >= reac->capacidad_maxima) {
+    return ERR_INVALID_RANGE;
+}
+if(reac==NULL){
         return ERR_NULL_POINTER;
     }
     if(lectura_guardada==NULL){
@@ -33,14 +39,18 @@ int registrar_lectura_directa(Reactor *const reac, const int temperatura, int *c
     reac->cantidad_lecturas++;
     return SUCCESS;
 }
-int registrar_lectura_calibrada(Reactor *const reac, const int temperatura_cruda, const int offset_calibracion, int *const lectura_calibrada);{
-        if(reac==NULL){
+int registrar_lectura_calibrada(Reactor *const reac, const int temperatura_cruda, const int offset_calibracion, int *const lectura_calibrada){
+    if (reac->cantidad_lecturas >= reac->capacidad_maxima) {
+    return ERR_INVALID_RANGE;
+}   
+    if(reac==NULL){
         return ERR_NULL_POINTER;
     }
     if(lectura_calibrada==NULL){
         return ERR_NULL_POINTER;
     }
-    if((temperatura_cruda + offset_calibracion) >= TEMP_CERO_ABSOLUTO){
+    int temperatura_calibrada = temperatura_cruda + offset_calibracion;
+    if(temperatura_calibrada < TEMP_CERO_ABSOLUTO){
         return ERR_SENSOR_FAULT;
     }
     reac->registro_temperaturas[reac->cantidad_lecturas] = temperatura_calibrada;
@@ -54,7 +64,6 @@ int evaluar_estabilidad_termica(const int temp_celsius){
         return -1;
     }
     if (temp_celsius >= TEMP_MINIMA_SEGURA && temp_celsius <= TEMP_MAXIMA_SEGURA) {
-        printf("alerta termica");
         return 1;
     }
 

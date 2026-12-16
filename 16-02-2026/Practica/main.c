@@ -1,18 +1,19 @@
 #include "reactor.h"
+#include <stdio.h>
 int main(void) {
-	struct Reactor r1;
+	struct Reactor r1={0};
 	int opcion = 0;
-	int temp = 0, offset = 0;
+	int temp = 0, offset = 0, lectura=0, resultado=0;
 	
-	int estado=crear_reactor(Reactor *const reac, const int id_sensor, const int capacidad_maxima);
-    if(estado=!SUCCESS){
+    resultado=crear_reactor(&r1, 101, 5);
+    if(resultado=!SUCCESS){
         printf("error al crear el reactor");
-        return 1;
+        return resultado;
     }else{
-        printf("el reactor fue creado con exito");
+        printf("el reactor fue creado con exito\n");
     }
 	do {
-		printf("\n=== REACTOR #%d (Lecturas: %d/%d) ===\n", r1.id, r1.cant, r1.max);
+		printf("\n=== REACTOR #%d (Lecturas: %d/%d) ===\n", r1.id_sensor, r1.cantidad_lecturas, r1.capacidad_maxima);
 		printf("1. Registrar Lectura Directa\n");
 		printf("2. Registrar Lectura Calibrada\n");
 		printf("3. Evaluar Estabilidad Termica\n");
@@ -22,21 +23,56 @@ int main(void) {
 		
 		switch (opcion){
         case 0:
-        int destruir_reactor(Reactor *const reac);
         break;
         case 1:
-        int registrar_lectura_directa(Reactor *const reac, const int temperatura, int *const lectura_guardada);
-        break;
+           printf("Ingrese temperatura: ");
+            if (scanf("%d", &temp) == 1) {
+                resultado = registrar_lectura_directa(&r1, temp, &lectura);
+                if (resultado == SUCCESS) {
+                    printf("Lectura directa guardada: %d C\n", lectura);
+                } else {
+                    printf("Error al registrar lectura: %d\n", resultado);
+                }
+            }       
+         break;
         case 2:
-        int registrar_lectura_calibrada(Reactor *const reac, const int temperatura_cruda, const int offset_calibracion, int *const lectura_calibrada);
+        printf("Ingrese temperatura cruda: ");
+            scanf("%d", &temp);
+            printf("Ingrese offset de calibracion: ");
+            scanf("%d", &offset);
+
+            resultado = registrar_lectura_calibrada(&r1, temp, offset, &lectura);
+            if (resultado == SUCCESS) {
+                printf("Lectura calibrada guardada: %d C\n", lectura);
+            } else {
+                printf("Error al registrar lectura: %d\n", resultado);
+            }        
         break;
         case 3:
-        int evaluar_estabilidad_termica(const int temp_celsius);
-        break;
+            printf("Ingrese temperatura Celsius: ");
+            if (scanf("%d", &temp) == 1) {
+                resultado = evaluar_estabilidad_termica(temp);
+
+                if (resultado == -1) {
+                    printf("Error: temperatura por debajo del cero absoluto.\n");
+                } else if (resultado == 1) {
+                    printf("Estabilidad termica: estable\n");
+                } else if (temp < TEMP_MINIMA_SEGURA) {
+                    printf("Estabilidad termica: sobreenfriamiento\n");
+                } else {
+                    printf("Estabilidad termica: sobrecalentamiento\n");
+                }
+            }
+            break;
         default:
-        return ERR_INVALID_RANGE;
+        printf("ingrese un valor valido");
         }
 	} while (opcion != 0);
 	
-	return 0;
+   resultado = destruir_reactor(&r1);
+    if (resultado != SUCCESS) {
+        return resultado;
+    }
+
+    return SUCCESS;
 }
